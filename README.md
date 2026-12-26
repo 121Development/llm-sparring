@@ -266,8 +266,8 @@ These options apply to local stdio. The hosted Worker still uses OpenAI or demo 
 |---|---|---|
 | `OPENAI_API_KEY` | secret | OpenAI API key used for all users |
 | `USERS` | secret | `{"username": "<pbkdf2 hash>"}` from `scripts/hash-passphrase.mjs` |
-| `GPT_MODEL` | var | Model id (default `gpt-6-astra`) |
-| `GPT_REASONING_EFFORT` | var | Optional |
+| `GPT_MODEL` | var | Model id (default `gpt-6.3-astra`) |
+| `GPT_REASONING_EFFORT` | var | Optional reasoning effort (default `high`) |
 | `GPT_PROVIDER` | var | `openai` (default) or `demo` |
 | `PUBLIC_URL` | var | Optional; defaults to the request origin. Set it behind a tunnel or proxy |
 | `ALLOWED_ORIGINS` | var | Extra browser origins for `/mcp`; claude.ai, claude.com and the server itself are always allowed |

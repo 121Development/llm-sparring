@@ -11,8 +11,8 @@
     // PUBLIC_URL: optional; defaults to the request origin (correct on workers.dev).
     // Set it for tunnels/proxies. Local: .dev.vars; tunnel: scripts/tunnel.sh.
     "PUBLIC_URL": "",
-    "GPT_MODEL": "gpt-6-astra",
-    "GPT_REASONING_EFFORT": "",
+    "GPT_MODEL": "gpt-6.3-astra",
+    "GPT_REASONING_EFFORT": "high",
     "GPT_PROVIDER": "openai",
     "ALLOWED_ORIGINS": ""
   },
