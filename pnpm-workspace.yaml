@@ -1,0 +1,7 @@
+# Supply-chain hygiene: only install versions published at least 72h ago
+# (value in minutes). Gives the registry time to yank malicious releases.
+minimumReleaseAge: 4320
+# Build scripts are blocked by default; allow only what wrangler needs.
+allowBuilds:
+  esbuild: true
+  workerd: true
