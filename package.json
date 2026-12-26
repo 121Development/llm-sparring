@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "MCP server that lets Claude consult GPT as critic, debate opponent and second answerer.",
+  "description": "MCP server that lets MCP clients consult another model as critic, debate opponent and second answerer.",
   "bin": {
     "llm-sparring": "dist/stdio.js"
   },
@@ -12,6 +12,7 @@
     "start": "node dist/stdio.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json",
+    "check:stdio": "npm run build && node scripts/smoke.mjs check",
     "inspect": "pnpm build && npx @modelcontextprotocol/inspector@2.14.0 node dist/stdio.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

@@ -52,8 +52,8 @@ describe("synthesize", () => {
     expect(aBlock).toContain(sideA === "claude" ? "ALPHA-ANSWER" : "OMEGA-INDEPENDENT-ANSWER");
     expect(r.structuredContent.side_a).toBe(sideA);
 
-    const nameA = sideA === "claude" ? "Claude" : "GPT";
-    const nameB = sideA === "claude" ? "GPT" : "Claude";
+    const nameA = sideA === "claude" ? "Caller" : "GPT";
+    const nameB = sideA === "claude" ? "GPT" : "Caller";
     const text = textOf(r);
     expect(text).toContain(`${nameA}: metres`);
     expect(text).toContain(`${nameB}: feet`);

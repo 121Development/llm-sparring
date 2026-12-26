@@ -158,11 +158,10 @@ export function parseVerdict(text: string): Verdict | null {
   return { settled, unresolved, strongerSide, reasoning: str(o.reasoning) };
 }
 
-const NAME: Record<Speaker, string> = { claude: "Claude (your side)", gpt: "GPT" };
-
-/** Map A/B back to real speakers and format for Claude. */
-export function formatVerdict(v: Verdict, sideA: Speaker): string {
-  const who = (x: "A" | "B") => NAME[x === "A" ? sideA : other(sideA)];
+/** Map A/B back to real speakers and format for the caller. */
+export function formatVerdict(v: Verdict, sideA: Speaker, peer = "GPT"): string {
+  const names: Record<Speaker, string> = { claude: "Your side", gpt: peer };
+  const who = (x: "A" | "B") => names[x === "A" ? sideA : other(sideA)];
   const favours = (f: Favours) => (f === "both" ? "agreed by both" : `favours ${who(f)}`);
   const lines: string[] = [`Legend: Side A = ${who("A")}, Side B = ${who("B")}.`, ""];
   lines.push("Settled:");

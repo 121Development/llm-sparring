@@ -78,12 +78,11 @@ export function parseMerge(text: string): Merge | null {
   };
 }
 
-const NAME: Record<Speaker, string> = { claude: "Claude", gpt: "GPT" };
-
-/** Map A/B back to real authors and format for Claude. */
-export function formatMerge(m: Merge, sideA: Speaker): string {
-  const nameA = NAME[sideA];
-  const nameB = NAME[sideA === "claude" ? "gpt" : "claude"];
+/** Map A/B back to real authors and format for the caller. */
+export function formatMerge(m: Merge, sideA: Speaker, peer = "GPT"): string {
+  const names: Record<Speaker, string> = { claude: "Caller", gpt: peer };
+  const nameA = names[sideA];
+  const nameB = names[sideA === "claude" ? "gpt" : "claude"];
   const better = (x: Better) => (x === "unclear" ? "unclear" : x === "A" ? nameA : nameB);
   const list = (items: string[]) => (items.length ? items.map((i) => `- ${i}`) : ["- (none)"]);
   const lines = [`Legend: Answer A = ${nameA}, Answer B = ${nameB}.`, "", "Agreements:", ...list(m.agreements), "", "Conflicts:"];

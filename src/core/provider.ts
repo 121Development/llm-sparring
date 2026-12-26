@@ -11,6 +11,9 @@ export interface GptRequest {
 export interface GptProvider {
   /** Human-readable label for the model, shown to Claude, e.g. "gpt-5.5" or "Codex default". */
   readonly modelLabel: string;
+  /** Defaults to GPT for the original providers. */
+  readonly identity?: { name: string; source: string };
+  dispose?(): void;
   complete(req: GptRequest, opts?: { signal?: AbortSignal }): Promise<string>;
 }
 

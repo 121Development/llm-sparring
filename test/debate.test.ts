@@ -100,11 +100,11 @@ describe("verdict prompt (blind A/B)", () => {
       }),
     )!;
     const asClaudeA = formatVerdict(v, "claude");
-    expect(asClaudeA).toContain("p1 [favours Claude (your side)]");
+    expect(asClaudeA).toContain("p1 [favours Your side]");
     expect(asClaudeA).toContain("Stronger case overall: GPT");
     const asGptA = formatVerdict(v, "gpt");
     expect(asGptA).toContain("p1 [favours GPT]");
-    expect(asGptA).toContain("Stronger case overall: Claude (your side)");
+    expect(asGptA).toContain("Stronger case overall: Your side");
     expect(asGptA).toContain("u1 (would settle it: data)");
   });
 
@@ -172,6 +172,6 @@ describe("InMemoryDebateStore", () => {
 describe("verdict legend", () => {
   it("states which real side is A and B", () => {
     const v = parseVerdict(JSON.stringify({ settled: [], unresolved: [], stronger_side: "tie" }))!;
-    expect(formatVerdict(v, "gpt")).toMatch(/^Legend: Side A = GPT, Side B = Claude \(your side\)\./);
+    expect(formatVerdict(v, "gpt")).toMatch(/^Legend: Side A = GPT, Side B = Your side\./);
   });
 });
