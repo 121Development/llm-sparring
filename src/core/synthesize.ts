@@ -78,6 +78,25 @@ export function parseMerge(text: string): Merge | null {
   };
 }
 
+/** Map A/B back to real authors for the structured result. */
+export function structureMerge(m: Merge, sideA: Speaker) {
+  const claudeIsA = sideA === "claude";
+  const real = (x: Better): Speaker | "unclear" => (x === "unclear" ? x : (x === "A") === claudeIsA ? "claude" : "gpt");
+  return {
+    agreements: m.agreements,
+    conflicts: m.conflicts.map((c) => ({
+      point: c.point,
+      claude_says: claudeIsA ? c.aSays : c.bSays,
+      gpt_says: claudeIsA ? c.bSays : c.aSays,
+      assessment: c.assessment,
+      better_supported: real(c.betterSupported),
+    })),
+    only_in_claude: claudeIsA ? m.onlyInA : m.onlyInB,
+    only_in_gpt: claudeIsA ? m.onlyInB : m.onlyInA,
+    merged_answer: m.mergedAnswer,
+  };
+}
+
 /** Map A/B back to real authors and format for the caller. */
 export function formatMerge(m: Merge, sideA: Speaker, peer = "GPT"): string {
   const names: Record<Speaker, string> = { claude: "Caller", gpt: peer };

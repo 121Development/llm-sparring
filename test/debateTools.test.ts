@@ -142,7 +142,11 @@ describe("debate flow and round counting", () => {
     const calls = provider.calls.length;
     const v2 = await verdict(client, id);
     expect(provider.calls.length).toBe(calls);
-    expect(v2.structuredContent).toEqual(v1.structuredContent);
+    const { notice: n1, ...s1 } = v1.structuredContent;
+    const { notice: n2, ...s2 } = v2.structuredContent;
+    expect(s2).toEqual(s1);
+    expect(n1).not.toContain("previously issued");
+    expect(n2).toContain("previously issued");
     expect(textOf(v2)).toContain("previously issued");
   });
 
