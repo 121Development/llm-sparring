@@ -175,6 +175,11 @@ export function formatVerdict(v: Verdict, sideA: Speaker, peer = "GPT"): string 
   return lines.join("\n");
 }
 
+/** Recover the reasoning from formatVerdict's text, for verdicts stored before it was structured. */
+export function reasoningFromText(text: string): string | undefined {
+  return /\nStronger case overall: [^\n]*\nReasoning: ([\s\S]+)$/.exec(text)?.[1];
+}
+
 export function other(s: Speaker): Speaker {
   return s === "claude" ? "gpt" : "claude";
 }

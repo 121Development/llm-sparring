@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatVerdict, parseVerdict } from "../src/core/debate.js";
 import { type DebateRecord, InMemoryDebateStore } from "../src/core/debateStore.js";
 import { GptError } from "../src/core/provider.js";
 import { FakeProvider } from "../src/providers/fake.js";
@@ -38,10 +39,10 @@ describe("structuredContent is complete without the text blocks", () => {
   });
 
   it.each([
-    [verdictJson("A"), { parsed: true, reasoning: "Because." }],
-    ["rambling", { parsed: false, raw_text: "rambling" }],
+    [verdictJson("A"), { parsed: true, model: "gpt-test", reasoning: "Because." }],
+    ["rambling", { parsed: false, model: "gpt-test", raw_text: "rambling" }],
   ])("debate_verdict returns the reasoning or raw ruling", async (ruling, expected) => {
-    const provider = new FakeProvider((req) => (req.instructions.includes("moderator") ? ruling : debaterJson("a")));
+    const provider = new FakeProvider((req) => (req.instructions.includes("moderator") ? ruling : debaterJson("a")), "gpt-test");
     const client = await connect({ provider });
     const { debate_id } = await call(client, "debate_open", openArgs);
     const v = await call(client, "debate_verdict", { debate_id });
@@ -49,19 +50,24 @@ describe("structuredContent is complete without the text blocks", () => {
     expect(v.notice).toContain("Caveat: the moderator is also GPT");
   });
 
-  it("debate_verdict still serves verdicts stored before reasoning was structured", async () => {
+  it("debate_verdict recovers reasoning from verdicts stored before it was structured", async () => {
     const store = new InMemoryDebateStore();
     const t = Date.now();
     const structured = {
       debate_id: "dbt_old", parsed: true, side_a: "claude", stronger_side: "tie", settled: [], unresolved: [], rounds_completed: 0,
     };
+    const ruling = { ...parseVerdict(verdictJson("tie"))!, reasoning: "Old reasoning.\nSecond line." };
     const rec: DebateRecord = {
       id: "dbt_old", ownerId: "local", question: "q", maxRounds: 1, roundsCompleted: 0, status: "closed", turns: [],
-      createdAt: t, updatedAt: t, expiresAt: t + 3600_000, version: 2, verdict: { sideA: "claude", text: "old", structured },
+      createdAt: t, updatedAt: t, expiresAt: t + 3600_000, version: 2, verdict: { sideA: "claude", text: formatVerdict(ruling, "claude"), structured },
     };
     await store.create(rec);
     const client = await connect({ provider: new FakeProvider(), store });
-    expect(await call(client, "debate_verdict", { debate_id: "dbt_old" })).toMatchObject(structured);
+    await client.listTools(); // makes the SDK client validate against the output schema
+    expect(await call(client, "debate_verdict", { debate_id: "dbt_old" })).toMatchObject({
+      ...structured,
+      reasoning: "Old reasoning.\nSecond line.",
+    });
   });
 
   const merge = JSON.stringify({

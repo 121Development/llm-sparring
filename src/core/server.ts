@@ -14,6 +14,7 @@ import {
   parseDebaterReply,
   parseVerdict,
   pickSideA,
+  reasoningFromText,
 } from "./debate.js";
 import { type DebateRecord, type DebateStore, InMemoryDebateStore, type Speaker } from "./debateStore.js";
 import { quoteExternal } from "./delimit.js";
@@ -375,7 +376,8 @@ export function createServer(deps: CoreDeps): McpServer {
         stronger_side: z.enum(["claude", "gpt", "tie", "unknown"]),
         settled: z.array(z.object({ point: z.string(), favours: z.enum(["claude", "gpt", "both"]), why: z.string() })),
         unresolved: z.array(z.object({ point: z.string(), what_would_settle_it: z.string() })),
-        // Optional: verdicts stored before this field existed don't have it.
+        // Optional: verdicts stored before these fields existed may lack them.
+        model: z.string().optional().describe("The model that moderated."),
         reasoning: z.string().optional().describe("Why the moderator ruled this way. May say Side A/B; see side_a."),
         raw_text: rawTextField,
         notice: noticeField,
@@ -401,7 +403,9 @@ export function createServer(deps: CoreDeps): McpServer {
 
         if (rec.verdict) {
           Object.assign(log, { cached: true });
-          return respond(rec.verdict.text, rec.verdict.structured, true);
+          const { text, structured } = rec.verdict;
+          const reasoning = structured.reasoning ?? reasoningFromText(text);
+          return respond(text, reasoning === undefined ? structured : { ...structured, reasoning }, true);
         }
 
         const sideA = pickSideA(random);
@@ -413,6 +417,7 @@ export function createServer(deps: CoreDeps): McpServer {
           // Don't close the debate on an unparseable ruling, so it can be retried.
           return respond(`(Raw moderator output; sides are labelled A/B. Side A = ${sideA === "claude" ? "Caller" : peer}.)\n\n${text}`, {
             debate_id: rec.id,
+            model: model(),
             parsed: false,
             side_a: sideA,
             stronger_side: "unknown",
@@ -426,6 +431,7 @@ export function createServer(deps: CoreDeps): McpServer {
         const real = (x: "A" | "B"): Speaker => (x === "A" ? sideA : other(sideA));
         const structured = {
           debate_id: rec.id,
+          model: model(),
           parsed: true,
           side_a: sideA,
           stronger_side: verdict.strongerSide === "tie" ? "tie" : real(verdict.strongerSide),
